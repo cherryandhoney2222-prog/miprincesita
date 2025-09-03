@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Daxi 707 — Lara (regalo)</title>
+<meta name="description" content="Regalo interactivo: Daxi 707 — mini juegos, quiz, cartas y sorpresas para Lara.">
+<style>
+:root{
+  --bg1: #2c003e; --bg2: #070d2d; --pink: #ff4db8; --purple: #9b59b6; --muted: #c6d6ec; --hacker: #00ff44; --card-bg: rgba(255,255,255,0.03);
+}
+html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial; background: linear-gradient(180deg,var(--bg1),var(--bg2)); color:#fff;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:980px;margin:18px auto;padding:16px;}
+.card{background:var(--card-bg);border:1px solid rgba(255,255,255,0.04);border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,0.6);position:relative;overflow:hidden;}
+h1{margin:6px 0 2px 0;color:var(--purple);font-size:20px;text-align:center}
+.subtitle{color:var(--muted);font-size:13px;text-align:center;margin-bottom:12px}
+
+#initialPop{position: fixed;top:16px;left:50%;transform:translateX(-50%);background:#ff0033;color:white;padding:12px 14px;border-radius:12px;z-index:9999;width:88%;max-width:420px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,0.6);animation:popupEnter 0.36s ease;}
+#closePop{position:absolute;right:10px;top:6px;cursor:pointer;font-size:16px;color:white}
+@keyframes popupEnter{from{opacity:0;transform:translateX(-50%) scale(.9)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes popupExit{0%{opacity:1;transform:translateX(-50%) scale(1)}20%{transform:translateX(-48%) skewX(8deg) scale(1.03);opacity:.8}40%{transform:translateX(-52%) skewX(-8deg) scale(.95);opacity:.9}60%{transform:translateX(-50%) scale(1.06);opacity:.6}100%{opacity:0;transform:translateX(-50%) scale(.8)}}
+.pop-hidden{animation:popupExit .6s forwards}
+
+.center{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0}
+#heart{font-size:60px;cursor:pointer;filter:drop-shadow(0 12px 30px rgba(155,89,182,.25));transition:transform .16s ease}
+#heart:active{transform:scale(.9)}
+#heartMessage{min-height:44px;font-weight:700;color:#ffd6f0;text-align:center;padding:6px 8px}
+
+.icons-row{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.icon-btn{font-size:40px;cursor:pointer;padding:6px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent}
+
+#quizSection{display:none;margin-top:12px;padding:12px;background:rgba(255,255,255,0.01);border-radius:12px;color:white;}
+.qblock{margin-bottom:12px}
+.qblock p{margin:0 0 6px 0;color:white}
+.qopt{display:inline-block;margin:4px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);cursor:pointer;color:white}
+.qopt.correct{background:linear-gradient(90deg,#2ecc71,#27ae60);color:#002200}
+.qopt.wrong{background:#ff6b6b;color:#2b0000}
+#coupon{display:none;margin-top:10px;background:linear-gradient(90deg,var(--pink),var(--purple));padding:12px;border-radius:12px;font-weight:800;color:white;text-align:center;font-size:16px;}
+
+#letter{display:none;margin-top:12px;padding:12px;background:rgba(0,0,0,0.6);border-radius:12px;color:#ffe6ff;text-align:left;max-height:60vh;overflow:auto}
+
+#hackerBtn{position:fixed;left:14px;bottom:14px;font-size:36px;border-radius:12px;padding:8px;background:rgba(0,0,0,0.5);z-index:9999;cursor:pointer}
+#binaryCard{display:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000;color:var(--hacker);padding:10px;border-radius:8px;font-family:monospace;z-index:9999;border:1px solid rgba(0,255,68,0.14)}
+
+#catchArea{margin-top:12px;position:relative;height:220px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));overflow:hidden;display:none}
+#scoreBadge{position:absolute;right:10px;top:10px;background:rgba(0,0,0,0.4);padding:6px 8px;border-radius:8px;font-weight:700}
+.falling{position:absolute;font-size:24px;touch-action:manipulation;cursor:pointer;user-select:none}
+
+.hint{position:fixed;right:14px;bottom:14px;background:rgba(0,0,0,0.5);padding:8px;border-radius:8px;color:#ffd6f0;font-weight:700}
+
+@media (max-width:520px){
+#heart{font-size:52px}
+.card{padding:12px}
+#hackerBtn{left:8px;bottom:8px}
+.icon-btn{font-size:36px}
+}
+</style>
+</head>
+<body>
+
+<div id="initialPop">
+  <span id="closePop">✖</span>
+  <div style="font-weight:800">Error Malalito:</div>
+  <div>estás siendo hackeada por Dami que planea robar tu corazón ❤️</div>
+</div>
+
+<div class="wrap">
+<div class="card">
+<h1>Daxi 707 — Lara</h1>
+<div class="subtitle">Un regalito interactivo (tierno, troll y con sabor 707)</div>
+
+<div class="center">
+<div id="heart" aria-label="toca corazón">💖</div>
+<div id="heartMessage" aria-live="polite"></div>
+
+<div class="icons-row">
+<div id="flower" class="icon-btn" title="Abrir quiz de 30 preguntas">🌸</div>
+<div id="star" class="icon-btn" title="Abrir carta secreta">⭐</div>
+</div>
+
+<div id="catchArea">
+<div id="scoreBadge">Puntos: <span id="score">0</span></div>
+</div>
+
+<div id="quizSection" aria-live="polite"></div>
+<div id="coupon">🎟️ Cupón: 30 besos y 20 abrazos 🎟️</div>
+
+<div id="letter">
+<p><strong>Muñequita de porcelana,</strong></p>
+<p>Cada vez que cierro los ojos, te devoro con la mirada. No hay pecado más dulce que imaginarte entre mis manos, frágil y perfecto, mientras absorbo cada fragmento de tu alma como si fuera mi sustento sagrado. Te consumo de manera silenciosa, casi ritual, y en cada mordisco imaginario siento cómo me santifico en tu existencia.</p>
+<p>Rezo por ti en secreto, y en cada oración pronuncio tu nombre como un mantra que me quema por dentro. Eres mi confesión, mi penitencia y mi absolución; cada latido tuyo es un sacramento que quiero beber, y cada suspiro tuyo, un manjar que me vuelve devoto y desesperado.</p>
+<p>Muñequita de porcelana, no hay altar que soporte la adoración que te profeso ni comida que sacie el hambre que siento por ti. Mi obsesión no conoce límites; cada pensamiento tuyo es una misa privada donde me pierdo, donde me entrego y donde, sin querer, me consumo en ti.</p>
+<p>Permíteme devorarte, aunque sea con los ojos, aunque solo sea con palabras. Que este amor enfermizo sea nuestra liturgia secreta, y que yo siempre sea el monje que se arrodilla ante tu perfección, hambriento, devoto, y absolutamente tuyo.</p>
+<p>hola tobi, te extraño mucho en estos momentos y por eso te quise hacer un regalo ya que también estaba aburrido, además hacer detalles así es como demuestro mi amor por ti. Te amo mucho, desde el primer momento que te conocí te empecé a amar, a veces se me hace medio raro, pero supongo que eso se explica con el hecho de que somos almas gemelas, sin darnos cuenta nos atraemos, así que es demasiado lindo (y cursi xd), quiero abrazarte en estos momento, bueno, en realidad siempre quiero hacerlo. Esta carta no tiene mucho sentido porque la estoy haciendo con bastante sueño.</p>
+<div style="text-align:center;margin-top:10px">
+<button id="closeLetter">Cerrar carta</button>
+</div>
+</div>
+
+<div id="hackerBtn">👾</div>
+<div id="binaryCard" aria-hidden="true">01010100 01100101 00100000 01100001 01101101 01101111<br>(Te amo 💚)</div>
+
+<div class="hint" id="hintBox" style="display:none"></div>
+</div>
+
+<div style="margin-top:12px;color:var(--muted);font-size:13px;text-align:center">Modo: Daxi 707 · Hecho por Damian</div>
+</div>
+</div>
+
+<script>
+/* Initial popup */
+const initialPop = document.getElementById('initialPop');
+const closePop = document.getElementById('closePop');
+closePop.addEventListener('click', ()=>{
+  initialPop.classList.add('pop-hidden');
+  setTimeout(()=> initialPop.style.display='none', 600);
+});
+
+/* Heart messages */
+const heart = document.getElementById('heart');
+const heartMessage = document.getElementById('heartMessage');
+const heartMessages = [
+"mi princesita te amo","te adoro","eres lo mejor que me paso","te extraño",
+"te ves demasiado hermoso","podria mirar esos ojitos toda la vida","malalito es una hermosa palabra",
+"estás muy ñam ñam","deberiamos ver Arcane de nuevo","eres hermoso tal como eres",
+"los dias son lindos a tu lado","eres lo mejor","hola","tuviste un buen dia?",
+"recuerda nuestra canción","quiero bailar contigo","el pocho es un pollo","imagina lo mucho que te amo para hacer esto",
+"ñam ñam","feliz navidad","el 9 de septiembre","daxi","no miro a nadie mas",
+"que asco otras personas","eres demasiado inteligente","amo tu voz","tienes manos bonitas",
+"como estuvo tu día?","estoy orgulloso de ti","eres el amor de mi vida"
+];
+heart.addEventListener('click', ()=>{
+  const idx = Math.floor(Math.random()*heartMessages.length);
+  heartMessage.textContent = heartMessages[idx];
+});
+
+/* Inactivity hint */
+const hintBox = document.getElementById('hintBox');
+const surprise = ["te estoy mirando","dami estuvo aquí","esa polera te queda hermosa","¿qué estás haciendo?","limpia la cámara, se ve borroso","que lindo te ves"];
+let idle = 0;
+setInterval(()=>{ idle++; if(idle>=28 && document.visibilityState==='visible'){ hintBox.textContent = surprise[Math.floor(Math.random()*surprise.length)]; hintBox.style.display='block'; setTimeout(()=> hintBox.style.display='none',4200); idle=0;} },1000);
+['touchstart','mousemove','keydown','scroll','click'].forEach(ev=>document.addEventListener(ev, ()=>{ idle=0; }));
+
+/* Letter star toggle */
+const star = document.getElementById('star');
+const letter = document.getElementById('letter');
+const closeLetter = document.getElementById('closeLetter');
+star.addEventListener('click', ()=> { letter.style.display = (letter.style.display==='block' ? 'none' : 'block'); });
+if(closeLetter) closeLetter.addEventListener('click', ()=> letter.style.display='none');
+
+/* Hacker mode */
+const hackerBtn = document.getElementById('hackerBtn');
+const binaryCard = document.getElementById('binaryCard');
+let hackerOn = false;
+hackerBtn.addEventListener('click', ()=>{
+  hackerOn = !hackerOn;
+  if(hackerOn){
+    document.body.style.background = '#000';
+    document.body.style.color = '#00ff44';
+    binaryCard.style.display = 'block';
+  } else {
+    document.body.style.background = 'linear-gradient(180deg,#2c003e, #070d2d)';
+    document.body.style.color = '#fff';
+    binaryCard.style.display = 'none';
+  }
+});
+binaryCard.addEventListener('click', ()=> {
+  binaryCard.innerHTML = '01010100 01100101 00100000 01100001 01101101 01101111<br><strong style="color:#ffb3e6">Te amo</strong>';
+});
+
+/* Quiz setup */
+const flower = document.getElementById('flower');
+const quizSection = document.getElementById('quizSection');
+const coupon = document.getElementById('coupon');
+
+const questions = [
+  {q:"Capital de Francia", options:["París","Londres","Madrid","Berlín"], answer:"París"},
+  {q:"5 + 7", options:["10","12","13","15"], answer:"12"},
+  {q:"Elemento químico O", options:["Oro","Oxígeno","Plata","Hidrógeno"], answer:"Oxígeno"},
+  {q:"Planeta más grande", options:["Júpiter","Saturno","Marte","Venus"], answer:"Júpiter"},
+  {q:"Autor de 'Cien años de soledad'", options:["Gabriel García Márquez","Pablo Neruda","Isabel Allende","Mario Vargas Llosa"], answer:"Gabriel García Márquez"},
+  // Agrega más hasta 30 preguntas
+];
+flower.addEventListener('click', ()=> { quizSection.style.display = quizSection.style.display==='block'?'none':'block'; buildQuiz(); });
+
+function buildQuiz(){
+  quizSection.innerHTML = '';
+  questions.forEach((q,i)=>{
+    const block = document.createElement('div'); block.className='qblock';
+    const p = document.createElement('p'); p.textContent=`${i+1}. ${q.q}`;
+    block.appendChild(p);
+    q.options.forEach(opt=>{
+      const btn = document.createElement('div'); btn.className='qopt'; btn.textContent=opt;
+      btn.addEventListener('click',()=>{
+        if(opt===q.answer){ btn.classList.add('correct'); btn.style.pointerEvents='none'; q.done=true; checkAllDone(); }
+        else { btn.classList.add('wrong'); setTimeout(()=>btn.classList.remove('wrong'),600);}
+      });
+      block.appendChild(btn);
+    });
+    quizSection.appendChild(block);
+  });
+}
+
+function checkAllDone(){
+  if(questions.every(q=>q.done)){ coupon.style.display='block'; }
+}
+</script>
+</body>
+</html>
